@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to ODT Conversion Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .description {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #2a5298;
+        }
+        
+        .description h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+        
+        .prompts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .prompt-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .prompt-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .card-header i {
+            font-size: 1.8rem;
+        }
+        
+        .card-header h3 {
+            font-size: 1.5rem;
+        }
+        
+        .card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-content p {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .use-case {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .use-case h4 {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .prompt-text {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+            border: 1px dashed #dee2e6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #2a5298;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #1e3c72;
+        }
+        
+        .btn-copy {
+            background-color: #28a745;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-copy:hover {
+            background-color: #218838;
+        }
+        
+        .btn-copied {
+            background-color: #218838;
+        }
+        
+        .copy-all-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        
+        .copy-all-section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        
+        .all-prompts {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #dee2e6;
+            margin-top: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .prompts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        .card-1 .card-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+        
+        .card-2 .card-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .card-3 .card-header {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-file-pdf"></i> PDF to ODT Conversion Assistant</h1>
+            <p>Select the right conversion prompt based on your PDF type to get optimal results when converting to ODT format</p>
+        </header>
+        
+        <section class="description">
+            <h2>How to Use This Tool</h2>
+            <p>This tool provides three specialized prompts for converting PDF files to ODT format. Each prompt is optimized for a specific type of PDF document. Choose the prompt that matches your PDF type, then copy and paste it into your AI assistant (like ChatGPT, Claude, or similar) along with your PDF file.</p>
+        </section>
+        
+        <div class="prompts-container">
+            <!-- Perfect Layout Prompt Card -->
+            <div class="prompt-card card-1">
+                <div class="card-header">
+                    <i class="fas fa-layer-group"></i>
+                    <h3>Perfect Layout Prompt</h3>
+                </div>
+                <div class="card-content">
+                    <div class="use-case">
+                        <h4>When to Use:</h4>
+                        <p>Use for PDFs with tables, columns, specific fonts, headers, footers, or complex layouts you want to preserve.</p>
+                    </div>
+                    <p>This prompt instructs the AI to maintain the original layout, including headers, footers, page numbers, and table structures. Images are embedded in their original positions.</p>
+                    <div class="prompt-text" id="prompt1">Act as a document conversion expert. Please convert the attached PDF file into an editable ODT format. It is crucial that you maintain the original layout, including headers, footers, page numbers, and table structures. Ensure that all images are embedded in their original positions and that the text remains fully editable without being broken into individual text boxes. If the font is unavailable, replace it with a similar standard open-source font like Liberation Serif.</div>
+                    <button class="btn btn-copy" data-prompt="prompt1">
+                        <i class="fas fa-copy"></i> Copy Prompt
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Clean Text Prompt Card -->
+            <div class="prompt-card card-2">
+                <div class="card-header">
+                    <i class="fas fa-text-height"></i>
+                    <h3>Clean Text Prompt</h3>
+                </div>
+                <div class="card-content">
+                    <div class="use-case">
+                        <h4>When to Use:</h4>
+                        <p>Use for PDFs where you only care about the content and want easy-to-edit text without complex formatting.</p>
+                    </div>
+                    <p>This prompt focuses on extracting clean, flowable text. It removes unnecessary graphics and formatting for easier editing in word processors.</p>
+                    <div class="prompt-text" id="prompt2">Convert this PDF to ODT format with a focus on clean, flowable text. Remove unnecessary background graphics, text boxes, and complex formatting that might interfere with editing. Ensure that headings are tagged correctly and that bulleted lists remain functional. The final goal is a document that is easy to reformat and edit in LibreOffice or Google Docs.</div>
+                    <button class="btn btn-copy" data-prompt="prompt2">
+                        <i class="fas fa-copy"></i> Copy Prompt
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scanned Image Prompt Card -->
+            <div class="prompt-card card-3">
+                <div class="card-header">
+                    <i class="fas fa-scanner"></i>
+                    <h3>Scanned Image Prompt</h3>
+                </div>
+                <div class="card-content">
+                    <div class="use-case">
+                        <h4>When to Use:</h4>
+                        <p>Use for PDFs that are scans or images of documents (not digital text).</p>
+                    </div>
+                    <p>This prompt instructs the AI to perform OCR (Optical Character Recognition) to extract text from scanned images. Replace "[Insert Language]" with your document's language.</p>
+                    <div class="prompt-text" id="prompt3">Perform a high-quality OCR conversion on this scanned PDF to an ODT file. Carefully recognize all text in [Insert Language, e.g., English/Urdu] and convert it into editable characters. Minimize 'garbage' characters or symbols and try to detect the difference between body text and titles. Do not export the pages as images; I need the text to be selectable and searchable.</div>
+                    <button class="btn btn-copy" data-prompt="prompt3">
+                        <i class="fas fa-copy"></i> Copy Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <section class="copy-all-section">
+            <h2>All Prompts Together</h2>
+            <p>Copy all three prompts at once for reference:</p>
+            <div class="all-prompts" id="all-prompts">1. THE "PERFECT LAYOUT" PROMPT
+Act as a document conversion expert. Please convert the attached PDF file into an editable ODT format. It is crucial that you maintain the original layout, including headers, footers, page numbers, and table structures. Ensure that all images are embedded in their original positions and that the text remains fully editable without being broken into individual text boxes. If the font is unavailable, replace it with a similar standard open-source font like Liberation Serif.
+
+2. THE "CLEAN TEXT" PROMPT
+Convert this PDF to ODT format with a focus on clean, flowable text. Remove unnecessary background graphics, text boxes, and complex formatting that might interfere with editing. Ensure that headings are tagged correctly and that bulleted lists remain functional. The final goal is a document that is easy to reformat and edit in LibreOffice or Google Docs.
+
+3. THE "SCANNED IMAGE" PROMPT
+Perform a high-quality OCR conversion on this scanned PDF to an ODT file. Carefully recognize all text in [Insert Language, e.g., English/Urdu] and convert it into editable characters. Minimize 'garbage' characters or symbols and try to detect the difference between body text and titles. Do not export the pages as images; I need the text to be selectable and searchable.</div>
+            <button class="btn btn-copy" id="copy-all-btn">
+                <i class="fas fa-copy"></i> Copy All Prompts
+            </button>
+        </section>
+        
+        <footer>
+            <p>PDF to ODT Conversion Assistant | Designed for use with AI document conversion tools</p>
+            <p>Remember to attach your PDF file when using these prompts with an AI assistant</p>
+        </footer>
+        
+        <div class="notification" id="notification">
+            Prompt copied to clipboard!
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all copy buttons
+            const copyButtons = document.querySelectorAll('.btn-copy');
+            const copyAllButton = document.getElementById('copy-all-btn');
+            const notification = document.getElementById('notification');
+            
+            // Add click event to each copy button
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const promptId = this.getAttribute('data-prompt');
+                    const promptText = document.getElementById(promptId).textContent;
+                    
+                    copyToClipboard(promptText);
+                    
+                    // Show notification
+                    showNotification();
+                    
+                    // Change button text temporarily
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    this.classList.add('btn-copied');
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalHTML;
+                        this.classList.remove('btn-copied');
+                    }, 2000);
+                });
+            });
+            
+            // Add click event to copy all button
+            copyAllButton.addEventListener('click', function() {
+                const allPromptsText = document.getElementById('all-prompts').textContent;
+                
+                copyToClipboard(allPromptsText);
+                
+                // Show notification
+                showNotification();
+                
+                // Change button text temporarily
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> All Prompts Copied!';
+                this.classList.add('btn-copied');
+                
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.classList.remove('btn-copied');
+                }, 2000);
+            });
+            
+            // Function to copy text to clipboard
+            function copyToClipboard(text) {
+                // Create a temporary textarea element
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                
+                // Select and copy the text
+                textarea.select();
+                document.execCommand('copy');
+                
+                // Remove the temporary element
+                document.body.removeChild(textarea);
+            }
+            
+            // Function to show notification
+            function showNotification() {
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Add some interactive effects to cards
+            const cards = document.querySelectorAll('.prompt-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const header = this.querySelector('.card-header');
+                    const icon = header.querySelector('i');
+                    
+                    // Add a subtle animation to the icon
+                    icon.style.transform = 'scale(1.1)';
+                    icon.style.transition = 'transform 0.3s ease';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    const header = this.querySelector('.card-header');
+                    const icon = header.querySelector('i');
+                    
+                    // Reset the icon
+                    icon.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
